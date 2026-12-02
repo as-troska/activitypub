@@ -36,8 +36,6 @@ app.use(express.json({
 }));
 
 // Logging
-const accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'), { flags: 'a' })
-
 const logger = winston.createLogger({
     level: 'info',
     format: winston.format.printf(info => {        
@@ -45,7 +43,14 @@ const logger = winston.createLogger({
         return `${info.level}: ${JSON.stringify(message, null, 2)}`;
     }),
     transports: [
-        new winston.transports.File({ filename: 'access.log' })
+        // Roterer ved 10 MB og tek vare på dei 5 siste (access1.log.gz … access5.log.gz)
+        new winston.transports.File({
+            filename: path.join(__dirname, 'access.log'),
+            maxsize: 10 * 1024 * 1024,
+            maxFiles: 5,
+            tailable: true,
+            zippedArchive: true
+        })
     ]
 });
 
