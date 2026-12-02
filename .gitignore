@@ -4,5 +4,6 @@ node_modules/
 private.pem
 public.pem
 access.log
-*.logloggarkiv/
+*.log
+loggarkiv/
 *.log.gz
