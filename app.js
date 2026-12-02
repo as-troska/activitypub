@@ -27,7 +27,12 @@ const app = express();
 app.use(cors());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json({
-    type: ['application/json', 'application/activity+json', 'application/ld+json']
+    type: ['application/json', 'application/activity+json', 'application/ld+json'],
+    limit: '1mb',
+    // Keep the raw body, so the Digest header on incoming activities can be verified
+    verify: (req, res, buf) => {
+        req.rawBody = buf;
+    }
 }));
 
 // Logging
