@@ -11,7 +11,6 @@ const cron = require('node-cron');
 const path = require('path')
 
 const wellKnown = require('./lib/wellKnown');
-const auth = require('./lib/login/auth');
 const user = require('./lib/user');
 const client = require("./lib/db")
 const outbox = require("./lib/outbox")
@@ -49,12 +48,29 @@ const logger = winston.createLogger({
             maxsize: 10 * 1024 * 1024,
             maxFiles: 5,
             tailable: true,
-            zippedArchive: true
+            zippedArchive: true,
+            options: { flags: 'a', mode: 0o600 }
         })
     ]
 });
 
 
+
+// Passwords, cookies and auth headers must never end up in the log
+const SECRET_FIELDS = ['password', 'authorization', 'cookie'];
+
+function redact(object) {
+    if (!object || typeof object !== 'object') {
+        return object;
+    }
+    const copy = { ...object };
+    for (const field of Object.keys(copy)) {
+        if (SECRET_FIELDS.includes(field.toLowerCase())) {
+            copy[field] = '[redacted]';
+        }
+    }
+    return copy;
+}
 
 const morganMiddleware = morgan(function (tokens, req, res) {
     return JSON.stringify({
@@ -63,8 +79,8 @@ const morganMiddleware = morgan(function (tokens, req, res) {
         status: tokens.status(req, res),
         contentLength: tokens.res(req, res, 'content-length'),
         responseTime: `${tokens['response-time'](req, res)} ms`,
-        headers: req.headers,
-        body: req.body
+        headers: redact(req.headers),
+        body: redact(req.body)
     });
 }, { stream: { write: message => logger.info(message.trim()) } });
 
@@ -83,7 +99,6 @@ app.get("/u/trondss/followers", followers.get);
 app.get("/u/trondss/inbox", inbox.get);
 app.get("/u/trondss/:activityType/:uuid", activities.serve);
 
-app.get("/registrer", auth.registrer)
 app.get("/findUser/:user", checkAuth, following.user);
 app.post("/follow/:actor", checkAuth, following.follow);
 app.get("/createNote", (req, res) => {
@@ -93,7 +108,7 @@ app.get("/lookupUser", (req, res) => {
     res.sendFile(__dirname + "/www/userLookup.html")
 })
 
-app.post("/u/trondss/inbox", checkContentType, checkActivityType, checkActor, checkSignature, inbox.post);
+app.post("/u/trondss/inbox", checkContentType, checkActivityType, checkSignature, checkActor, inbox.post);
 app.post("/u/trondss/outbox", checkAuth, outbox.post);
 
 cron.schedule('0 * * * *', followers.refresh);
