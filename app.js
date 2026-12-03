@@ -19,6 +19,7 @@ const followers = require("./lib/followers")
 const following = require("./lib/following")
 const activities = require("./lib/activities")
 const activityFeed = require("./lib/activityFeed")
+const deliveryQueue = require("./lib/deliveryQueue")
 const { checkContentType, checkActivityType, checkActor, checkSignature, checkAuth } = require("./lib/middleware")
 
 // Setup
@@ -115,6 +116,7 @@ app.post("/u/trondss/inbox", checkContentType, checkActivityType, checkSignature
 app.post("/u/trondss/outbox", checkAuth, outbox.post);
 
 cron.schedule('0 * * * *', followers.refresh);
+cron.schedule('* * * * *', deliveryQueue.process);
 
 app.listen(1814, () => {
     console.log('Server started on port 1814 http://localhost:1814/');
