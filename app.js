@@ -102,6 +102,7 @@ app.get("/u/trondss/inbox", inbox.get);
 app.get("/u/trondss/:activityType/:uuid", activities.serve);
 // Internal, for the blog (not routed by nginx, requires the outbox password)
 app.get("/intern/aktivitet", activityFeed.getFeed);
+app.get("/intern/svar", activityFeed.getReplies);
 
 app.get("/findUser/:user", checkAuth, following.user);
 app.post("/follow/:actor", checkAuth, following.follow);
