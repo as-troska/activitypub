@@ -104,6 +104,7 @@ app.get("/u/trondss/:activityType/:uuid", activities.serve);
 app.get("/intern/aktivitet", activityFeed.getFeed);
 app.get("/intern/svar", activityFeed.getReplies);
 app.get("/intern/folgjer", activityFeed.getFollowing);
+app.post("/intern/hent-innlegg", activityFeed.backfillFollowing);
 
 app.get("/findUser/:user", checkAuth, following.user);
 app.post("/follow/:actor", checkAuth, following.follow);
