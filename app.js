@@ -18,6 +18,7 @@ const inbox = require("./lib/inbox")
 const followers = require("./lib/followers")
 const following = require("./lib/following")
 const activities = require("./lib/activities")
+const context = require("./lib/context")
 const activityFeed = require("./lib/activityFeed")
 const deliveryQueue = require("./lib/deliveryQueue")
 const { checkContentType, checkActivityType, checkActor, checkSignature, checkAuth } = require("./lib/middleware")
@@ -99,6 +100,7 @@ app.get("/u/trondss/outbox", outbox.get);
 app.get("/u/trondss/following", following.get);
 app.get("/u/trondss/followers", followers.get);
 app.get("/u/trondss/inbox", inbox.get);
+app.get("/u/trondss/notes/:uuid/context", context.serve);
 app.get("/u/trondss/:activityType/:uuid", activities.serve);
 // Internal, for the blog (not routed by nginx, requires the outbox password)
 app.get("/intern/aktivitet", activityFeed.getFeed);
