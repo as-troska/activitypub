@@ -105,6 +105,7 @@ app.get("/u/trondss/:activityType/:uuid", activities.serve);
 // Internal, for the blog (not routed by nginx, requires the outbox password)
 app.get("/intern/aktivitet", activityFeed.getFeed);
 app.get("/intern/svar", activityFeed.getReplies);
+app.get("/intern/tagg", activityFeed.getTag);
 app.get("/intern/folgjer", activityFeed.getFollowing);
 app.post("/intern/hent-innlegg", activityFeed.backfillFollowing);
 app.post("/intern/oppdater-bok", activityFeed.updateBook);
